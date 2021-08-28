@@ -4,7 +4,7 @@ The wiki includes documentation about how to write policies and rules as well as
 
 We also maintain a current directory page listing all the rules hosted in this repo and a section listing other public repos that share rules.
 
-[Policies and rules directory](policies-and-rules/directory.md)
+[Policies and rules directory](openraven/security-rules/wiki/policies-and-rules/directory.md)
 
 [Writing policies and rules](/policies-and-rules/writing-policies-and-rules.md)
 
