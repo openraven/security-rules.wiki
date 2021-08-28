@@ -1,4 +1,3 @@
-# Policy and Rules Identifiers
 Policies have a policyId field and rules have a ruleId field, a reference value which is the unique identifier for a 
 policy and a rule.
 
