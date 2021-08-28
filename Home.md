@@ -10,7 +10,7 @@ We also maintain a current directory page listing all the rules hosted in this r
 
 - [Rules overview](/policies-and-rules/rules-overview.md)
 - [Rule fields](/policies-and-rules/rule-fields.md)
-- [Rule naming authorities and the RuleID field](/policies-and-rules/ruleids.md)
+- [Rule naming authorities and the RuleID field](/policies-and-rules/policy-and-rule-ids.md)
 - [SQL and the data schema](/policies-and-rules/sql-and-the-data-schema.md)
 - [Python and advanced rules ](/policies-and-rules/python-and-advanced-rules.md)
 
