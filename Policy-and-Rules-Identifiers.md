@@ -1,12 +1,6 @@
 Policies have a policyId field and rules have a ruleId field, a reference value which is the unique identifier for a 
 policy and a rule.
 
-A policyId is made up of two parts
-```magpie naming authority code``` and ```policy number``` seperated by a ```-``` (hyphen).
-
-A ruleId is made up of two parts
-```magpie naming authority code``` and ```rule number``` seperated by a ```-``` (hyphen).
-
 To solve the problem of uniqueness in a human-readable manner we are inspired by a scheme and process that was developed
 to [
 manage CVE names and numbers](https://www.govinfo.gov/content/pkg/GOVPUB-C13-e1840672bcc4d823d5a2b11dcb45d280/pdf/GOVPUB-C13e1840672bcc4d823d5a2b11dcb45d280.pdf). By standardizing on a naming and numbering scheme the CVE developers were able
@@ -24,6 +18,17 @@ Similarly, by standardizing on a naming and numbering scheme we can create
 * a basis for discussing policies, vulnerabilities, rules and remediation
 * a way for a user of disparate products and services to integrate policies and rules into their products and services
 
+A policyId is made up of two parts
+```magpie naming authority code``` and ```type```and ```number``` seperated by a ```-``` (hyphen).
+
+* example oprvn-p-1
+
+
+A ruleId is made up of two parts
+```magpie naming authority code``` and ```type```and ```number``` seperated by a ```-``` (hyphen).
+
+* example opnrvn-r-1
+
 ### Magpie Naming Authority Code
 A Magpie naming authority is any individual or organization that wants develop and publish policies and or public 
 rules. Open Raven, the  developers of Magpie are a Magpie naming authority using the policyId and ruleId opnrvn. While 
@@ -38,3 +43,13 @@ six character string.
 The current Magpie Naming Authorities and their respective namespaces are 
 
 [Open Raven](https://www.openraven.com) - opnrvn
+
+### Type
+* A policy type is specified with a p
+* A rule type is specified with an r
+
+### Numbers
+Numbers should start with 1 and incrementally add with whole numbers.
+
+### Additional Notes
+* everything should be lowercase
