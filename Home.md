@@ -22,4 +22,3 @@ We also maintain a current directory page listing all the rules hosted in this r
 Additional help and information is available on the [Open Raven research](https://www.openraven.com/research) site including screencasts and videos covering these topics and more.
 
 We encourage people to join our public [Slack channel](https://join.slack.com/t/open-raven-research/shared_invite/zt-np27xiev-N5rL4AcTmrQt8YkE81BIaw) to follow development and ask questions.
-
