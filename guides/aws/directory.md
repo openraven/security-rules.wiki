@@ -1,3 +1,109 @@
+**Ensure the S3 bucket used to store CloudTrail logs is not publicly accessible**
+
+  CloudTrail logs a record of every API call made in your AWS account. These logs file are
+  stored in an S3 bucket. It is recommended that the bucket policy, or access control list
+  (ACL), applied to the S3 bucket that CloudTrail logs to prevents public access to the
+  CloudTrail logs.
+
+  Perform the following to remove any public access that has been granted to the bucket via
+  an ACL or S3 bucket policy:
+    1. Go to Amazon S3 console at https://console.aws.amazon.com/s3/home
+    2. Right-click on the bucket and click Properties
+    3. In the Properties pane, click the Permissions tab.
+    4. The tab shows a list of grants, one row per grant, in the bucket ACL. Each row
+    identifies the grantee and the permissions granted.
+    5. Select the row that grants permission to Everyone or Any Authenticated User
+    6. Uncheck all the permissions granted to Everyone or Any Authenticated User (click
+    x to delete the row).
+    7. Click Save to save the ACL.
+    8. If the Edit bucket policy button is present, click it.
+    9. Remove any Statement having an Effect set to Allow and a Principal set to "*" or
+    {"AWS" : "*"}.
+
+
+**Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket**
+
+  S3 Bucket Access Logging generates a log that contains access records for each request
+  made to your S3 bucket. An access log record contains details about the request, such as the
+  request type, the resources specified in the request worked, and the time and date the
+  request was processed. It is recommended that bucket access logging be enabled on the
+  CloudTrail S3 bucket.
+
+  Perform the following to enable S3 bucket logging:
+  Via the Management Console
+    1. Sign in to the AWS Management Console and open the S3 console at https://console.aws.amazon.com/s3.
+    2. Under All Buckets click on the target S3 bucket
+    3. Click on Properties in the top right of the console
+    4. Under Bucket: <s3_bucket_for_cloudtrail> click on Logging
+    5. Configure bucket logging
+      1. Click on Enabled checkbox
+      2. Select Target Bucket from list
+      3. Enter a Target Prefix
+    6. Click Save
+
+
+**Ensure rotation for customer created CMKs is enabled**
+  AWS Key Management Service (KMS) allows customers to rotate the backing key which is
+  key material stored within the KMS which is tied to the key ID of the Customer Created
+  customer master key (CMK). It is the backing key that is used to perform cryptographic
+  operations such as encryption and decryption. Automated key rotation currently retains all
+  prior backing keys so that decryption of encrypted data can take place transparently. It is
+  recommended that CMK key rotation be enabled
+
+  Via the Management Console:
+    1. Sign in to the AWS Management Console and open the IAM console at
+    https://console.aws.amazon.com/iam.
+    2. In the left navigation pane, choose Encryption Keys .
+    3. Select a customer created master key (CMK)
+    4. Under the Key Policy section, move down to Key Rotation .
+    5. Check the Rotate this key every year checkbox.
+  Via CLI
+    1. Run the following command to enable key rotation:
+     aws kms enable-key-rotation --key-id <kms_key_id>
+
+
+**Ensure access keys are rotated every 90 days or less**
+  Access keys consist of an access key ID and secret access key, which are used to sign
+  programmatic requests that you make to AWS. AWS users need their own access keys to
+  make programmatic calls to AWS from the AWS Command Line Interface (AWS CLI), Tools
+  for Windows PowerShell, the AWS SDKs, or direct HTTP calls using the APIs for individual
+  AWS services. It is recommended that all access keys be regularly rotated.
+
+  Perform the following to rotate access keys:
+    1. Login to the AWS Management Console:
+    2. Click Services
+    3. Click IAM
+    4. Click on Users
+    5. Click on Security Credentials
+    6. As an Administrator
+      - Click on Make Inactive for keys that have not been rotated in 90 Days
+    7. As an IAM User
+      - Click on Make Inactive or Delete for keys which have not been rotated or used in 90 Days
+    8. Click on Create Access Key
+    9. Update programmatic call with new Access Key credentials
+
+  Or Via CLI:
+    aws iam update-access-key
+    aws iam create-access-key
+    aws iam delete-access-key
+
+
+**Ensure routing tables for VPC peering are "least access"**
+
+Once a VPC peering connection is established, routing tables must be updated to establish
+  any connections between the peered VPCs. These routes can be as specific as desired - even
+  peering a VPC to only a single host on the other side of the connection.
+  
+Remove and add route table entries to ensure that the least number of subnets or hosts as
+  is required to accomplish the purpose for peering are routable.
+  Via CLI:
+    1. For each <route_table_id> containing routes non compliant with your routing policy
+    (which grants more than desired "least access"), delete the non compliant route:
+      aws ec2 delete-route --route-table-id <route_table_id> --destination-cidrblock <non_compliant_destination_CIDR>
+    2. Create a new compliant route:
+      aws ec2 create-route --route-table-id <route_table_id> --destination-cidrblock <compliant_destination_CIDR> --vpc-peering-connection-id
+      <peering_connection_id>
+
 **Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389**
 
   Security groups provide stateful filtering of ingress/egress network traffic to AWS
