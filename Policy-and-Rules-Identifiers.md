@@ -45,8 +45,8 @@ The current Magpie Naming Authorities and their respective namespaces are
 [Open Raven](https://www.openraven.com) - opnrvn
 
 ### Type
-* A policy type is specified with a p
-* A rule type is specified with an r
+* a policy type is specified with a p
+* a rule type is specified with an r
 
 ### Numbers
 Numbers should start with 1 and incrementally add with whole numbers.
