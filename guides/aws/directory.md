@@ -1,3 +1,110 @@
+**Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389**
+
+  Security groups provide stateful filtering of ingress/egress network traffic to AWS
+  resources. It is recommended that no security group allows unrestricted ingress access to
+  port 3389.
+
+ Perform the following to implement the prescribed state:
+    1. Login to the AWS Management Console at
+    https://console.aws.amazon.com/vpc/home
+    2. In the left pane, click Security Groups
+    3. For each security group, perform the following:
+    4. Select the security group
+    5. Click the Inbound Rules tab
+    6. Identify the rules to be removed
+    7. Click the x in the Remove column
+    8. Click Save
+
+
+
+**Ensure no security groups allow ingress from 0.0.0.0/0 to port 22**
+  
+Security groups provide stateful filtering of ingress/egress network traffic to AWS
+  resources. It is recommended that no security group allows unrestricted ingress access to
+  port 22.
+
+  Perform the following to implement the prescribed state:
+    1. Login to the AWS Management Console at
+    https://console.aws.amazon.com/vpc/home
+    2. In the left pane, click Security Groups
+    3. For each security group, perform the following:
+    4. Select the security group
+    5. Click the Inbound Rules tab
+    6. Identify the rules to be removed
+    7. Click the x in the Remove column
+    8. Click Save
+
+
+**Ensure no root account access key exists**
+  The root account is the most privileged user in an AWS account. AWS Access Keys provide
+  programmatic access to a given AWS account. It is recommended that all access keys
+  associated with the root account be removed.
+
+  1. Sign in to the AWS Management Console as Root and open the IAM console at
+    https://console.aws.amazon.com/iam/.
+  2. Click on <Root_Account_Name> at the top right and select Security Credentials
+    from the drop down list
+  3. On the pop out screen Click on Continue to Security Credentials
+  4. Click on Access Keys (Access Key ID and Secret Access Key)
+  5. Under the Status column if there are any Keys which are Active
+    1. Click on Make Inactive - (Temporarily disable Key - may be needed again)
+    2. Click Delete - (Deleted keys cannot be recovered)
+
+
+**Ensure IAM policies that allow full `````"*:*"````` administrative privileges are not created**
+  
+  IAM policies are the means by which privileges are granted to users, groups, or roles. It is
+  recommended and considered a standard security advice to grant least privilege—that is,
+  granting only the permissions required to perform a task. Determine what users need to do
+  and then craft policies for them that let the users perform only those tasks, instead of
+  allowing full administrative privileges.
+
+ Using the GUI, perform the following to detach the policy that has full administrative
+  privileges:
+    1. Sign in to the AWS Management Console and open the IAM console at
+    https://console.aws.amazon.com/iam/.
+    2. In the navigation pane, click Policies and then search for the policy name found in
+    the audit step.
+    3. Select the policy that needs to be deleted.
+    4. In the policy action menu, select first Detach
+    5. Select all Users, Groups, Roles that have this policy attached
+    6. Click Detach Policy
+    7. In the policy action menu, select Detach
+
+  Using the CLI, perform the following to detach the policy that has full administrative
+  privileges as found in the audit step:
+    1. Lists all IAM users, groups, and roles that the specified managed policy is attached to.
+     aws iam list-entities-for-policy --policy-arn <policy_arn>
+    2. Detach the policy from all IAM Users:
+     aws iam detach-user-policy --user-name <iam_user> --policy-arn <policy_arn>
+    3. Detach the policy from all IAM Groups:
+     aws iam detach-group-policy --group-name <iam_group> --policy-arn <policy_arn>
+    4. Detach the policy from all IAM Roles:
+     aws iam detach-role-policy --role-name <iam_role> --policy-arn <policy_arn>
+
+**Do not setup access keys during initial user setup for all IAM users
+  that have a console password**
+
+  AWS console defaults the checkbox for creating access keys to enabled. This results in
+  many access keys being generated unnecessarily. In addition to unnecessary credentials, it
+  also generates unnecessary management work in auditing and rotating these keys.
+
+  Perform the following to delete access keys that do not pass the audit:
+    1. Login to the AWS Management Console:
+    2. Click Services
+    3. Click IAM
+    4. Click on Users
+    5. Click on Security Credentials
+    6. As an Administrator
+      - Click on Delete for keys that were created at the same time as the user profile but
+      have not been used.
+    7. As an IAM User
+      - Click on Delete for keys that were created at the same time as the user profile but
+      have not been used.
+  Via CLI
+    aws iam delete-access-key
+
+
 **Ensure multi-factor authentication (MFA) is enabled for all IAM users
   that have a console password**
 
