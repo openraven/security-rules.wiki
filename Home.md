@@ -16,7 +16,7 @@ We also maintain a current directory page listing all the rules hosted in this r
 
 [How-to guides for fixing cloud security issues](https://github.com/openraven/security-rules/wiki/guides/directory.md)
 
-- [AWS - Amazon Web Services](https://github.com/openraven/security-rules/wiki/guides/aws/directory.md)
+- [AWS - Amazon Web Services](https://github.com/openraven/security-rules/wiki/aws-remediation)
 - [GCP - Google Cloud Platform](https://github.com/openraven/security-rules/wikiguides/gcp/directory.md)
 
 Additional help and information is available on the [Open Raven research](https://www.openraven.com/research) site including screencasts and videos covering these topics and more.
