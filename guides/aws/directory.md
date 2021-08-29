@@ -1,3 +1,271 @@
+**Ensure multi-factor authentication (MFA) is enabled for all IAM users
+  that have a console password**
+
+  Multi-Factor Authentication (MFA) adds an extra layer of protection on top of a user name
+  and password. With MFA enabled, when a user signs in to an AWS website, they will be
+  prompted for their user name and password as well as for an authentication code from
+  their AWS MFA device. It is recommended that MFA be enabled for all accounts that have a
+  console password.
+
+  Perform the following to enable MFA:
+    1. Sign in to the AWS Management Console and open the IAM console at https://console.aws.amazon.com/iam/.
+    2. In the navigation pane, choose Users.
+    3. In the User Name list, choose the name of the intended MFA user.
+    4. Choose the Security Credentials tab, and then choose Manage MFA Device.
+    5. In the Manage MFA Device wizard, choose A virtual MFA device, and then choose Next Step.
+
+
+**Ensure MFA is enabled for the "root" account**
+  The root account is the most privileged user in an AWS account. MFA adds an extra layer of
+  protection on top of a user name and password. With MFA enabled, when a user signs in to
+  an AWS website, they will be prompted for their user name and password as well as for an
+  authentication code from their AWS MFA device.
+
+  Perform the following to establish MFA for the root account:
+    1. Sign in to the AWS Management Console and open the IAM console at
+    https://console.aws.amazon.com/iam/.
+      Note: to manage MFA devices for the root AWS account, you must use your root account
+      credentials to sign in to AWS. You cannot manage MFA devices for the root account using
+      other credentials.
+    2. Choose Dashboard , and under Security Status , expand Activate MFA on your root
+    account.
+    3. Choose Activate MFA
+    4. In the wizard, choose A virtual MFA device and then choose Next Step .
+    5. IAM generates and displays configuration information for the virtual MFA device,
+    including a QR code graphic. The graphic is a representation of the 'secret configuration
+    key' that is available for manual entry on devices that do not support QR codes.
+    6. Open your virtual MFA application. (For a list of apps that you can use for hosting virtual
+    MFA devices, see Virtual MFA Applications.) If the virtual MFA application supports
+    multiple accounts (multiple virtual MFA devices), choose the option to create a new
+    account (a new virtual MFA device).
+    7. Determine whether the MFA app supports QR codes, and then do one of the following:
+       Use the app to scan the QR code. For example, you might choose the camera icon or
+      choose an option similar to Scan code, and then use the device's camera to scan the
+      code.
+       In the Manage MFA Device wizard, choose Show secret key for manual
+      configuration, and then type the secret configuration key into your MFA application.
+      When you are finished, the virtual MFA device starts generating one-time passwords.
+      1. In the Manage MFA Device wizard, in the Authentication Code 1 box, type the onetime password that currently appears in the virtual MFA device. Wait up to 30
+      seconds for the device to generate a new one-time password. Then type the second
+      one-time password into the Authentication Code 2 box. Choose Active Virtual MFA.
+
+**Ensure a log metric filter and alarm exist for VPC changes**
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. It is possible to
+  have more than 1 VPC within an account, in addition it is also possible to create a peer
+  connection between 2 VPCs enabling network traffic to route between VPCs. It is
+  recommended that a metric filter and alarm be established for changes made to VPCs.
+
+  Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for VPC changes
+    and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<vpc_changes_metric>` --metric-transformations metricName=
+      `<vpc_changes_metric>` ,metricNamespace='CISBenchmark',metricValue=1 --
+      filter-pattern '{ ($.eventName = CreateVpc) || ($.eventName = DeleteVpc) ||
+      ($.eventName = ModifyVpcAttribute) || ($.eventName =
+      AcceptVpcPeeringConnection) || ($.eventName = CreateVpcPeeringConnection) ||
+      ($.eventName = DeleteVpcPeeringConnection) || ($.eventName =
+      RejectVpcPeeringConnection) || ($.eventName = AttachClassicLinkVpc) ||
+      ($.eventName = DetachClassicLinkVpc) || ($.eventName = DisableVpcClassicLink)
+      || ($.eventName = EnableVpcClassicLink) }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name `<vpc_changes_alarm>` --
+      metric-name `<vpc_changes_metric>` --statistic Sum --period 300 --threshold
+      1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1
+      --namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+
+**Ensure a log metric filter and alarm exist for unauthorized API calls**
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. It is
+  recommended that a metric filter and alarm be established for unauthorized API calls.
+
+  Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for
+    unauthorized API calls and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<unauthorized_api_calls_metric>` --metric-transformations
+      metricName= `<unauthorized_api_calls_metric>` 
+      ,metricNamespace='CISBenchmark',metricValue=1 --filter-pattern '{
+      ($.errorCode = "*UnauthorizedOperation") || ($.errorCode = "AccessDenied*")
+      }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+    -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name
+      `<unauthorized_api_calls_alarm>` --metric-name
+      `<unauthorized_api_calls_metric>` --statistic Sum --period 300 --threshold 1
+      --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --
+      namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+
+
+**Ensure a log metric filter and alarm exist for security group changes**
+
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. Security
+  Groups are a stateful packet filter that controls ingress and egress traffic within a VPC. It is
+  recommended that a metric filter and alarm be established changes made to Security Groups.
+
+  Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for security
+    groups changes and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<security_group_changes_metric>` --metric-transformations
+      metricName= `<security_group_changes_metric>`
+      ,metricNamespace='CISBenchmark',metricValue=1 --filter-pattern '{ 
+      ($.eventName = AuthorizeSecurityGroupIngress) || ($.eventName =
+      AuthorizeSecurityGroupEgress) || ($.eventName = RevokeSecurityGroupIngress)
+      || ($.eventName = RevokeSecurityGroupEgress) || ($.eventName =
+      CreateSecurityGroup) || ($.eventName = DeleteSecurityGroup) }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name
+      `<security_group_changes_alarm>` --metric-name
+      `<security_group_changes_metric>` --statistic Sum --period 300 --threshold 1
+      --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --
+      namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+
+
+
+**Ensure a log metric filter and alarm exist for S3 bucket policy changes**
+
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. It is
+  recommended that a metric filter and alarm be established for changes to S3 bucket
+
+  Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for S3 bucket
+    policy changes and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<s3_bucket_policy_changes_metric>` --metric-transformations 
+      metricName= `<s3_bucket_policy_changes_metric>`
+      ,metricNamespace='CISBenchmark',metricValue=1 --filter-pattern '{
+      ($.eventSource = s3.amazonaws.com) && (($.eventName = PutBucketAcl) ||
+      ($.eventName = PutBucketPolicy) || ($.eventName = PutBucketCors) ||
+      ($.eventName = PutBucketLifecycle) || ($.eventName = PutBucketReplication) ||
+      ($.eventName = DeleteBucketPolicy) || ($.eventName = DeleteBucketCors) ||
+      ($.eventName = DeleteBucketLifecycle) || ($.eventName =
+      DeleteBucketReplication)) }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name
+      `<s3_bucket_policy_changes_alarm>` --metric-name
+      `<s3_bucket_policy_changes_metric>` --statistic Sum --period 300 --threshold
+      1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1
+      --namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+
+
+**Ensure a log metric filter and alarm exist for route table changes**
+
+Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. Routing tables
+  are used to route network traffic between subnets and to network gateways. It is
+  recommended that a metric filter and alarm be established for changes to route tables.
+
+ Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for route table
+    changes and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<route_table_changes_metric>` --metric-transformations
+      metricName= `<route_table_changes_metric>`
+      ,metricNamespace='CISBenchmark',metricValue=1 --filter-pattern '{ 
+      ($.eventName = CreateRoute) || ($.eventName = CreateRouteTable) ||
+      ($.eventName = ReplaceRoute) || ($.eventName = ReplaceRouteTableAssociation)
+      || ($.eventName = DeleteRouteTable) || ($.eventName = DeleteRoute) ||
+      ($.eventName = DisassociateRouteTable) }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name `<route_table_changes_alarm>`
+      --metric-name `<route_table_changes_metric>` --statistic Sum --period 300 -
+      -threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --
+      evaluation-periods 1 --namespace 'CISBenchmark' --alarm-actions
+      <sns_topic_arn>
+
+
+**Ensure a log metric filter and alarm exist for usage of "root" account**
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. It is
+  recommended that a metric filter and alarm be established for root login attempts.
+  
+Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for "Root"
+    account usage and the <cloudtrail_log_group_name> taken from audit step 1.
+      aws logs put-metric-filter --log-group-name `<cloudtrail_log_group_name>` --
+      filter-name `<root_usage_metric>` --metric-transformations metricName=
+      `<root_usage_metric>` ,metricNamespace='CISBenchmark',metricValue=1 --filterpattern '{ $.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT
+      EXISTS && $.eventType != "AwsServiceEvent" }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to the topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name `<root_usage_alarm>` --metricname `<root_usage_metric>` --statistic Sum --period 300 --threshold 1 --
+      comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --
+      namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+
 
 **Ensure a log metric filter and alarm exist for changes to Network Access Control Lists (NACL)**
  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
