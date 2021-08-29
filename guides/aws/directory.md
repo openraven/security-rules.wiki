@@ -1,3 +1,94 @@
+
+**Ensure CloudTrail trails are integrated with CloudWatch Logs**
+
+ AWS CloudTrail is a web service that records AWS API calls made in a given AWS account.
+  The recorded information includes the identity of the API caller, the time of the API call, the
+  source IP address of the API caller, the request parameters, and the response elements
+  returned by the AWS service. CloudTrail uses Amazon S3 for log file storage and delivery,
+  so log files are stored durably. In addition to capturing CloudTrail logs within a specified S3
+  bucket for long term analysis, realtime analysis can be performed by configuring CloudTrail
+  to send logs to CloudWatch Logs. For a trail that is enabled in all regions in an account,
+  CloudTrail sends log files from all those regions to a CloudWatch Logs log group. It is
+  recommended that CloudTrail logs be sent to CloudWatch Logs
+
+  Perform the following to establish the prescribed state:
+  Via the AWS management Console
+    1. Sign in to the AWS Management Console and open the CloudTrail console at
+    https://console.aws.amazon.com/cloudtrail/
+    2. Under All Buckets, click on the target bucket you wish to evaluate
+    3. Click Properties on the top right of the console
+    4. Click Trails in the left menu
+    5. Click on each trail where no CloudWatch Logs are defined
+    6. Go to the CloudWatch Logs section and click on Configure
+    7. Define a new or select an existing log group
+    8. Click on Continue
+    9. Configure IAM Role which will deliver CloudTrail events to CloudWatch Logs
+      o Create/Select an IAM Role and Policy Name
+      o Click Allow to continue
+  Via CLI
+    aws cloudtrail update-trail --name <trail_name> --cloudwatch-logs-log-grouparn <cloudtrail_log_group_arn> --cloudwatch-logs-role-arn
+    <cloudtrail_cloudwatchLogs_role_arn>
+
+
+
+
+**Ensure a support role has been created to manage incidents with AWS Support**
+  AWS provides a support center that can be used for incident notification and response, as
+  well as technical support and customer services. Create an IAM Role to allow authorized
+  users to manage incidents with AWS Support.
+  Using the Amazon unified command line interface:
+  - Create an IAM role for managing incidents with AWS:
+    - Create a trust relationship policy document that allows <iam_user> to
+    manage AWS incidents, and save it locally as /tmp/TrustPolicy.json:
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": { "AWS": "arn:aws:iam::321859670049:root" },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    }
+    - Create the IAM role using the above trust policy:
+    aws iam create-role --role-name <aws_support_iam_role> --assume-rolepolicy-document file:///tmp/TrustPolicy.json
+    - Attach 'AWSSupportAccess' managed policy to the created IAM role:
+    aws iam attach-role-policy --policy-arn <iam_policy_arn> --role-name <aws_support_iam_role>
+
+
+
+**Ensure all EC2 instances are managed by SSM**
+
+  Systems Manager helps you maintain security and compliance by scanning your managed instances
+  and reporting on (or taking corrective action on) any policy violations it detects.
+  In case if SSM is enabled for specific region but EC2 instances are not managed -
+  they will not be monitored from any kind of SSM perspective
+
+  1. Open the Amazon EC2 console at https://console.aws.amazon.com/ec2/.
+  2. In the navigation pane, under Instances, choose Instances.
+  3. Navigate to and choose your EC2 instance from the list.
+  4. In the Actions menu, choose Security, Modify IAM role.
+  5. For IAM role, select the instance profile you created for that perspective
+
+**Ensure that SecurityHub enabled for required region**
+
+  AWS Security Hub gives you a comprehensive view of your security alerts and security posture across your AWS accounts.
+  SecurityHub is a single place that manages
+
+AWS Security Hub gives you a comprehensive view of your security alerts and security posture across your AWS accounts.
+  SecurityHub is a single place that manages
+
+
+**AWS security group allows access to known command and control destinations**
+  
+The AWS security group allows access to destinations that are known or suspected of being command and control systems used in ransomware and botnet attacks.
+  In the AWS Management Console, go to EC2->Security Groups. For each group found by this rule:
+  1) Select the given rule
+  2) Choose the 'Outbound Rules' tab
+  3) Click 'Edit outbound rules'
+  4) Edit any CIDR / IP addresses and minimize the permitted scope to just the minimum required for connectivity.
+
+
 **Ensure security contact information is registered**
 
   AWS provides customers with the option of specifying the contact information for
