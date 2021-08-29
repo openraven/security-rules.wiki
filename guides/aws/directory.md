@@ -1,4 +1,91 @@
+**Ensure security contact information is registered**
+
+  AWS provides customers with the option of specifying the contact information for
+  account's security team. It is recommended that this information be provided.
+
+  Perform the following in the AWS Management Console to establish security contact
+  information:
+    1. Click on your account name at the top right corner of the console.
+    2. From the drop-down menu Click My Account
+    3. Scroll down to the Alternate Contacts section
+    4. Enter contact information in the Security section
+  Note: Consider specifying an internal email distribution list to ensure emails are regularly
+  monitored by more than one individual.
+
+**Ensure that S3 Bucket has MFA option enabled for changing Bucket Versioning settings and permanently deleting 
+object versions**
+
+  S3 Buckets should be protected from ransomware attacks, by configuring versioning and MFA Delete,
+  in order to disallow immediate bucket content removal to encryption, or any other harmful modifications
+  Disabled versioning is also considered as violation by this rule since attacker may make the bucket vulnerable
+  by disabling object versioning with the s3:PutBucketVersioning permission
+
+  Perform the following to enable S3 bucket versioning and enable mfaDevice
+    1. Sign in to the AWS Management Console and open the S3 console at https://console.aws.amazon.com/s3.
+    2. Under All Buckets click on the target S3 bucket
+    3. Click on Properties tab
+    4. Find "Bucket Versioning" section
+    5. Click Edit and enable versioning
+    6. Follow AWS instruction to add MFA Delete option via CLI or SDK
+
+
+
+**Ensure S3 bucket deny overriding of default KMS Key encryption**
+
+  Attackers which have S3:PutObject permission are still able to override default KMS Key encryption
+  on updating object operation with their own provided KMS Key, thus lead ransomware violation
+  Bucket owner should define policy to allow objects modification only using the defined default KMS Key,
+  which attack unlikely have permissions to change or modify
+
+  Perform the following to enable S3 bucket policy control over KMS Key:
+  Via the Management Console
+    1. Sign in to the AWS Management Console and open the S3 console at https://console.aws.amazon.com/s3.
+    2. In the Buckets list, choose the name of the bucket that you want to create a bucket policy for or whose bucket policy you want to edit.
+    3. Choose Permissions.
+    4. Under Bucket policy, choose Edit.
+    5. In the Policy text field, type or copy and paste a new bucket policy, or edit an existing policy.
+       The bucket policy is a JSON file. The text you type in the editor must be valid JSON.
+    6. Add policy Condition statement where you define the KMS Key to be matched for Statement with s3:PutObject permission
+    7. Condition example for Allow effect for:
+       "Condition":{"StringEquals":{"s3:x-amz-server-side-encryption-aws-kms-key-id":"arn:aws:kms:REGION:ACCOUNT-ID:key\/KEY-ID"}}}
+
+https://rhinosecuritylabs.com/aws/s3-ransomware-part-2-prevention-and-defense/#:~:text=Another%20feature%20of,be%20found%20here.
+https://docs.aws.amazon.com/AmazonS3/latest/userguide/add-bucket-policy.html
+https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazons3.html
+
+**Ensure that S3 Bucket restrict public access by ACL and policy**
+
+  S3 Buckets should not be reachable outside of the project by default,
+  violation if that rule could cause major vulnerabilities and data loss
+
+  Perform the following to restrict public access to S3 bucket
+    1. Sign in to the AWS Management Console and open the S3 console at https://console.aws.amazon.com/s3.
+    2. On the left side menu find option "Block Public Access settings for this account"
+    3. Edit and click on required level of restriction. Block all public access is preferable. Will set it globally
+    4. Open bucket, then open tab "Permissions"
+    5. Find "Access control list (ACL)" part and ensure bucket owner is only have access
+    6. Find "Bucket policy" check for any public configuration like "principal": * etc
+    7. Reference: https://docs.amazonaws.cn/en_us/AmazonS3/latest/userguide/access-control-block-public-access.html
+    8. Reference: https://aws.amazon.com/s3/features/block-public-access/
+
+
+
+**Ensure S3 bucket has no server-side encryption being enabled by another account**
+  S3 bucket policies allow uploaded files to be encrypted with AES256,
+  or forcing any uploaded file to be encrypted with a specific AWS KMS key.
+  In the case when a specified KMS Key belongs to a different account it leads to a high risk of encryption of the data
+  without the ability to decrypt it.
+  Perform the following to clear cross-account KMS Key on S3
+  Via the Management Console
+    1. Sign in to the AWS Management Console and open the S3 console at https://console.aws.amazon.com/s3.
+    2. In the Buckets list, choose the name of the bucket that you want.
+    3. Choose Properties.
+    4. Under Default encryption, choose Edit.
+    5. Remove cross-account KMS Key and specify account related KMS Key for data encryption
+    6. Consider rule aws_058 aws_s3_prevent_default_kms_key_override.yaml remediation to prevent such violation on future
+
 **Ensure the S3 bucket used to store CloudTrail logs is not publicly accessible**
+
 
   CloudTrail logs a record of every API call made in your AWS account. These logs file are
   stored in an S3 bucket. It is recommended that the bucket policy, or access control list
