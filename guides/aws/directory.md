@@ -1,3 +1,130 @@
+**Ensure a log metric filter and alarm exist for AWS Config configuration changes**
+
+  Real-time monitoring of API calls can be achieved by directing CloudTrail Logs to
+  CloudWatch Logs and establishing corresponding metric filters and alarms. It is
+  recommended that a metric filter and alarm be established for detecting changes to
+  CloudTrail's configurations.
+
+Perform the following to setup the metric filter, alarm, SNS topic, and subscription:
+    1. Create a metric filter based on filter pattern provided which checks for AWS
+    Configuration changes and the <cloudtrail_log_group_name> taken from audit
+    step 1.
+      aws logs put-metric-filter --log-group-name <cloudtrail_log_group_name> --
+      filter-name `<aws_config_changes_metric>` --metric-transformations
+      metricName= `<aws_config_changes_metric>`
+      ,metricNamespace='CISBenchmark',metricValue=1 --filter-pattern '{
+      ($.eventSource = config.amazonaws.com) &&
+      (($.eventName=StopConfigurationRecorder)||($.eventName=DeleteDeliveryChannel)
+      ||($.eventName=PutDeliveryChannel)||($.eventName=PutConfigurationRecorder))
+      }'
+    Note: You can choose your own metricName and metricNamespace strings. Using the same
+    metricNamespace for all Foundations Benchmark metrics will group them together.
+    2. Create an SNS topic that the alarm will notify
+      aws sns create-topic --name <sns_topic_name>
+    Note: you can execute this command once and then re-use the same topic for all
+    monitoring alarms.
+    3. Create an SNS subscription to topic created in step 2
+      aws sns subscribe --topic-arn <sns_topic_arn> --protocol <protocol_for_sns> -
+      -notification-endpoint <sns_subscription_endpoints>
+    Note: you can execute this command once and then re-use the SNS subscription for all
+    monitoring alarms.
+    4. Create an alarm that is associated with the CloudWatch Logs Metric Filter created in
+    step 1 and an SNS topic created in step 2
+      aws cloudwatch put-metric-alarm --alarm-name `<aws_config_changes_alarm>` -
+      -metric-name `<aws_config_changes_metric>` --statistic Sum --period 300 --
+      threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluationperiods 1 --namespace 'CISBenchmark' --alarm-actions <sns_topic_arn>
+# remediationDocURLs:
+
+
+
+**Maintain current contact details**
+  Ensure contact email and telephone details for AWS accounts are current and map to more
+  than one individual in your organization.
+  An AWS account supports a number of contact details, and AWS will use these to contact
+  the account owner if activity judged to be in breach of Acceptable Use Policy or indicative
+  of likely security compromise is observed by the AWS Abuse team. Contact details should
+  not be for a single individual, as circumstances may arise where that individual is
+  unavailable. Email contact details should point to a mail alias which forwards email to
+  multiple individuals within the organization; where feasible, phone contact details should
+  point to a PBX hunt group or other call-forwarding system.
+
+This activity can only be performed via the AWS Console, with a user who has permission
+  to read and write Billing information (aws-portal:*Billing ).
+    - Sign in to the AWS Management Console and open the Billing and Cost Management
+      console at https://console.aws.amazon.com/billing/home#/.
+    - On the navigation bar, choose your account name, and then choose My Account.
+    - On the Account Settings page, next to Account Settings, choose Edit.
+    - Next to the field that you need to update, choose Edit.
+    - After you have entered your changes, choose Save changes.
+    - After you have made your changes, choose Done.
+    - To edit your contact information, under Contact Information, choose Edit.
+    - For the fields that you want to change, type your updated information, and then
+      choose Update.
+
+
+**Ensure there no stale roles with Attached Policies for S3 access**
+  Avoid stale roles which could cause access leakage and uncontrolled manipulation with S3 bucket data
+  which increase risks and leads to Ransomware violations.
+  This rule checks inline policies only. The Attached policies verified under the respective rule.
+
+  1. Sign in to the AWS Management Console and open the IAM console at https://console.aws.amazon.com/iam/.
+  2. In the navigation pane of the IAM console, choose Roles. Then select the check box next to the role name that you want to delete, not the name or row itself.
+  3. For Role actions at the top of the page, choose Delete.
+  4. In the confirmation dialog box, review the last accessed information, which shows when each of the selected roles last accessed an AWS service.
+      This helps you to confirm whether the role is currently active. If you want to proceed, choose Yes, Delete to submit the service-linked role for deletion.
+  5. Watch the IAM console notifications to monitor the progress of the service-linked role deletion.
+    Because the IAM service-linked role deletion is asynchronous, after you submit the role for deletion, the deletion task can succeed or fail.
+    If the task succeeds, then the role is removed from the list and a notification of success appears at the top of the page.
+    If the task fails, you can choose View details or View Resources from the notifications to learn why the deletion failed.
+    If the deletion fails because the role is using the service's resources, then the notification includes a list of resources, if the service returns that information.
+    You can then clean up the resources and submit the deletion again.
+  - https://aws.amazon.com/blogs/security/identify-unused-iam-roles-remove-confidently-last-used-timestamp/
+   - https://docs.aws.amazon.com/IAM/latest/UserGuide/using-service-linked-roles.html#delete-service-linked-role
+
+  Avoid stale roles which could cause access leakage and uncontrolled manipulation with S3 bucket data
+  which increase risks and leads to Ransomware violations.
+  This rule checks Attached policies only. The Inline policies verified under the respective rule.
+
+  1. Sign in to the AWS Management Console and open the IAM console at https://console.aws.amazon.com/iam/.
+  2. In the navigation pane of the IAM console, choose Roles. Then select the check box next to the role name that you want to delete, not the name or row itself.
+  3. For Role actions at the top of the page, choose Delete.
+  4. In the confirmation dialog box, review the last accessed information, which shows when each of the selected roles last accessed an AWS service.
+      This helps you to confirm whether the role is currently active. If you want to proceed, choose Yes, Delete to submit the service-linked role for deletion.
+  5. Watch the IAM console notifications to monitor the progress of the service-linked role deletion.
+    Because the IAM service-linked role deletion is asynchronous, after you submit the role for deletion, the deletion task can succeed or fail.
+    If the task succeeds, then the role is removed from the list and a notification of success appears at the top of the page.
+    If the task fails, you can choose View details or View Resources from the notifications to learn why the deletion failed.
+    If the deletion fails because the role is using the service's resources, then the notification includes a list of resources, if the service returns that information.
+    You can then clean up the resources and submit the deletion again.
+
+**Ensure IAM instance roles are used for AWS resource access from instances**
+  AWS access from within AWS instances can be done by either encoding AWS keys into AWS
+  API calls or by assigning the instance to a role which has an appropriate permissions policy
+  for the required access. "AWS Access" means accessing the APIs of AWS in order to access
+  AWS resources or manage AWS account resources.
+
+  IAM roles can only be associated at the launch of an instance. To remediate an instance to
+  add it to a role you must create a new instance.
+  If the instance has no external dependencies on its current private ip or public addresses
+  are elastic IPs:
+    1. In AWS IAM create a new role. Assign a permissions policy if needed permissions
+    are already known.
+    2. In the AWS console launch a new instance with identical settings to the existing
+    instance, and ensure that the newly created role is selected.
+    3. Shutdown both the existing instance and the new instance.
+    4. Detach disks from both instances.
+    5. Attach the existing instance disks to the new instance.
+    6. Boot the new instance and you should have the same machine, but with the
+    associated role.
+  Note: if your environment has dependencies on a dynamically assigned PRIVATE IP
+  address you can create an AMI from the existing instance, destroy the old one and then
+  when launching from the AMI, manually assign the previous private IP address.
+  Note: if your environment has dependencies on a dynamically assigned PUBLIC IP address
+  there is not a way ensure the address is retained and assign an instance role. Dependencies
+  on dynamically assigned public IP addresses are a bad practice and, if possible, you may
+  wish to rebuild the instance with a new elastic IP address and make the investment to
+  remediate affected systems while assigning the system to a role.
+
 **Ensure IAM policies are attached only to groups or roles**
   By default, IAM users, groups, and roles have no access to AWS resources. IAM policies are
   the means by which privileges are granted to users, groups, or roles. It is recommended
