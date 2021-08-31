@@ -21,7 +21,7 @@ Similarly, by standardizing on a naming and numbering scheme we can create
 A policyId is made up of two parts
 ```magpie naming authority code``` and ```type```and ```number``` seperated by a ```-``` (hyphen).
 
-* example oprvn-p-1
+* example opnrvn-p-1
 
 
 A ruleId is made up of two parts
