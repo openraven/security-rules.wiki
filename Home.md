@@ -8,8 +8,23 @@ We also maintain a current directory page listing all the rules hosted in this r
 
 ## Writing policies and rules 
 
-- Rules overview (@TODO)
+### Policy and Rules overview
+Policies and rules consist of crafted YAML files within a Git repository, one file per policy or rule.
+
+#### Policy Fields
+Policies contain the following fields. All fields are required unless specifically marked optional.
+
+|Field|Data Type|Description|Sample|Required?|
+|---|---|---|---|---|
+|policyId|string|A unique identifier provided by Open Raven|`opnrvn-p-1`|yes|
+|policyName|string|Human readable title for the policy|`AWS Security Best Practices`|yes|
+|cloudProvider|string|The provider this policy should be applied against.|`aws`|yes|
+|description|string|A sentence-long description of the policy||yes|
+|enabled|boolean|Whether this policy should be applied when run in Magpie|`true`|optional, default to true
+|rules|array of strings|Rule filenames (the `/rules` path is implied)|`- opnrvn-r-1.yaml`|yes
+|version|string|Version number for the policy|`0.9`|yes
 - Rule fields (@TODO)
+
 - [Rule naming authorities and the RuleID field](https://github.com/openraven/security-rules/wiki/policies-and-rules/policy-and-rule-ids.md)
 - SQL and the data schema (@TODO)
 - Python and advanced rules (@TODO)
