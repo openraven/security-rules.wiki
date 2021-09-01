@@ -39,9 +39,37 @@ Rules contain the following fields. All fields are required unless specifically 
 |eval|Python code|Python code that performs additional processing on the returned SQL results||optional|
 |version|string|Version number for the rule|`0.9`|yes
 
-- [Rule naming authorities and the RuleID field](https://github.com/openraven/security-rules/wiki/policies-and-rules/policy-and-rule-ids.md)
-- SQL and the data schema (@TODO)
-- Python and advanced rules (@TODO)
+### Rule naming
+TODO: [Rule naming authorities and the RuleID field](https://github.com/openraven/security-rules/wiki/policies-and-rules/policy-and-rule-ids.md)
+
+### SQL Schema and Queries
+Magpie rules require SQL queries (unless the rule is is set to be a manual control).  These SQL queries are always executed against the PostgreSQL service where assets are persisted during the discovery phase.  PostgreSQL is the only database supported by Magpie and as such rules can use PG specific query features (such as https://www.postgresql.org/docs/13/functions-json.html).
+
+Rules should not modify the database, but checks are currently done to ensure this. As such only consume rules from trusted sources.
+
+The current schema is as follows:
+
+|Column|Type|Description|
+|---|---|---|
+|document_id|`varchar(59) primary key`||
+|asset_id|`varchar(255)`||
+|resource_name|`varchar(255)`||
+|resource_id|`varchar(255)`||
+|resource_type|`varchar(255)`||
+|region|`varchar(50)`||
+|project_id|`varchar(255)`||
+|account_id|`varchar(255)`||
+|created_iso|`timestamp with time zone`||
+|updated_iso|`timestamp with time zone`||
+|discovery_session_id|`varchar(255)`||
+|max_size_in_bytes|`integer`||
+|size_in_bytes|`integer`||
+|configuration|`jsonb`||
+|supplementary_configuration|`jsonb`||
+|tags|`jsonb`||
+|discovery_meta|`jsonb`||
+### Python for Advanced Rules
+TODO
 
 ## How-to guides for fixing cloud security issues
 
