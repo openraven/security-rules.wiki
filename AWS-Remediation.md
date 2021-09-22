@@ -1,11 +1,5 @@
 The documentation that follows provides guidance on how to remediate any security issues flagged by the Open Raven platform. You can find more information on rules and remediation via the [AWS CIS Benchmark](https://d1.awsstatic.com/whitepapers/compliance/AWS_CIS_Foundations_Benchmark.pdf) document. Most of the rules below include a number (i.e., "1.1," "2.2," etc.) for easy reference to this AWS CIS Benchmark document.
 
-- [**Identity and Access Management**](#--identity-and-access-management--)
-- [**Logging**](#--logging--)
-- [**Monitoring**](#--monitoring--)
-- [**Networking**](#--networking--)
-- [**Other Rules**](#--other-rules--)
-
 # **Identity and Access Management**
 
 **Avoid the use of the "root" account (1.1)**
