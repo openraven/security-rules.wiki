@@ -71,6 +71,29 @@ The current schema is as follows:
 ### Python for Advanced Rules
 TODO
 
+## Testing security rules
+### Structure
+Security rules could be tested using prepared tests assets which reproduce scenario violation see the `security-rules/resources/tests`
+Each tests consists of
+* _ruleId_ : matching test assets to the specific rule, relation is always one-to-one
+* _description_ : about how the test scenario prepared and why it violates the rule
+* _violatedAssetId_ : expected violated assed being returned by specified rule
+* _controlAssetId_ : asset which pass the rule
+* _insecureAssetGroup_ : list of assets in JSON format which simulate _insecure_ environment from rule perspective
+* _secureAssetGroup_ : list of assets in JSON format which simulate _secure_ environment from rule perspective
+Rules logic mostly relies on relation between assets, hence specified rule will be executed against provided assets
+
+### Development and testing
+Test scenario for security rules resides in magpie. (Search in magpie repository for SecurityRuleValidator class).
+We use Junit5 Parameterized tests, were testcase is executed for each provided test resource file
+Developer able to run the testcase in following modes:
+* using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository. Useful for the full scope testing on branch level and playing with assets definition.
+* using local test-resource path specifying the parameter `-DtestResourcePath=<absolute-path-to-resource>` - execute all tests in folder or a single test if provided path is file. Useful for single rule testing or current list of rules in terms of their development to not waste time for full scope testing.
+* default execution without any parameters - checkout the master branch of `security-rules` repo and execute it
+
+### Build
+Security-rules testing is triggered on each PR and merge to master for security-rules and magpie repo.
+
 ## How-to guides for fixing cloud security issues
 
 - [AWS - Amazon Web Services](https://github.com/openraven/security-rules/wiki/aws-remediation)
