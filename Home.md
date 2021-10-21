@@ -104,6 +104,7 @@ Shortly test perform the following:
   - cleanup DB
   - execute secure group of assets
   - execute rule once again, no assets should be returned violating the rule
+
 Developer able to run the testcase in following modes:
 * using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository. Useful for the full scope testing on branch level and playing with assets definition.
 * using local test-resource path specifying the parameter `-DtestResourcePath=<absolute-path-to-resource>` - execute all tests in folder or a single test if provided path is file. Useful for single rule testing or current list of rules in terms of their development to not waste time for full scope testing.
