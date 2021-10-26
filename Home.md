@@ -77,7 +77,6 @@ Security rules could be tested using prepared tests assets which reproduce scena
 Each tests consists of
 * _ruleId_ : matching test assets to the specific rule, relation is always one-to-one
 * _description_ : about how the test scenario prepared and why it violates the rule
-* _controlAssetId_ : asset which pass the rule
 * _insecureAssets_ : map of assets which simulate _insecure_ environment from rule perspective.
 * _secureAssets_ : map of assets which simulate _secure_ environment from rule perspective
 
@@ -87,35 +86,38 @@ Assets map definition:
 
 List of assets could be used in following scenarios:
 1. Relation between assets which analysed by rule. Each asset group violates rule with targetAssetId specified in map key. 
-(example: logging sink should is not mapped to the locked bucket - hence sink asset_id is returned)
-2. Set of assets of the same type which doesn't match the rule but expected message is the same for all assets 
+(example: logging sink should is not mapped to the locked bucket - hence sink asset_id violates the rule)
+2. Set of assets of the same type which doesn't pass the rule but expected message is the same for all assets 
 (example: bunch of assets which doesn't properly configure default logging will return the same message for rule execution - "no active empty logging sink")
 
 ### Creating test resource
 1. grab the required assets type by magpie-discovery. You could use magpie-quickrun, enable json and postgres output
 2. redirect JSON formatted assets from the error output to the file, ensure discovery assets are also persisted in DB
-3. execute the rule SQL against the DB, discovered asset_id is the one which violated the rule, and appear as a key for map _insecureAssets_
-4. find the related asset definitions in the output file from the point 2, save them as list JSON as a value for map _insecureAssets_. For additional test case for the same rule, use new key value pair for another test scenario setup.
+3. execute the rule SQL against the DB, discovered asset_id is the one which violates the rule, and should appear as a key in map _insecureAssets_
+4. find the related asset definitions in the output file from the point 2, save them as JSON list for a value in the same map _insecureAssets_. For additional test cases, use new key value pair for another test scenario setup.
 5. check DB for other assets related to the same rule which pass it. Save them under the _secureAssets_ map using the same approach from the point 4.
 
 ### Execution
 Test scenario for security rules resides in magpie. (Search in magpie repository for SecurityRuleValidator class).
-We use Junit5 Parameterized tests, were testcase is executed for each provided test resource file
+Test method is executed for each provided test resource file, by use of Junit5 Parameterized tests
 Shortly test perform the following:
-* getting the security-rules repo, and build stream of testresource files
+* getting the security-rules repo, and build stream of testresource files being found in provided source path or default one.
 * load policies with rules
 * foreach test resource file:
   - get the referenced rule from test resource file
-  - insert insecure asset group to testcontainer DB
-  - execute rule against assets, and ensure expected violated asset returned
-  - cleanup DB
-  - execute secure group of assets
-  - execute rule once again, no assets should be returned violating the rule
+  - for each entry in _insecureAssets_ map execute:
+    - insert insecure asset group to testcontainer DB
+    - execute rule against assets, and ensure expected violated asset returned
+    - cleanup DB
+  - for each entry in _secureAssets_ map execute:
+    - execute secure group of assets
+    - execute rule against secure state, no assets should violate the rule
+  - final cleanup DB before next test resource file
 
 Developer able to run the testcase in following modes:
-* using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository and use security-rules from the same path. Useful for the full scope testing or testing changes for specific rule which stored locally. Without this parameter tests will be executed against master branch version of security rules
+* using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository and use security-rules from the same path. Useful for the full scope testing or testing rule changes which stored locally. Without this parameter tests will be executed against master branch version of security-rules
 * using local test-resource path specifying the parameter `-DtestResourcePath=<absolute-path-to-resource>` - execute all tests in folder or a single test if provided path is file. Useful for single test file execution.
-* combination of above parameters allow execute single test agains the local rules
+* combination of above parameters allow to execute single test against the local rules
 * default execution without any parameters - checkout the master branch of `security-rules` repo and execute it
 
 ### Build
