@@ -77,11 +77,19 @@ Security rules could be tested using prepared tests assets which reproduce scena
 Each tests consists of
 * _ruleId_ : matching test assets to the specific rule, relation is always one-to-one
 * _description_ : about how the test scenario prepared and why it violates the rule
-* _violatedAssetId_ : expected violated assed being returned by specified rule
 * _controlAssetId_ : asset which pass the rule
-* _insecureAssetGroup_ : list of assets in JSON format which simulate _insecure_ environment from rule perspective
-* _secureAssetGroup_ : list of assets in JSON format which simulate _secure_ environment from rule perspective
-Rules logic mostly relies on relation between assets, hence specified rule will be executed against provided assets
+* _insecureAssets_ : map of assets which simulate _insecure_ environment from rule perspective.
+* _secureAssets_ : map of assets which simulate _secure_ environment from rule perspective
+
+Assets map definition:
+ - key: target asset_id to be discovered by rule
+ - value: list of assets body in JSON format which simulate environment state (secure/insecure)
+
+List of assets could be used in following scenarios:
+1. Relation between assets which analysed by rule. Each asset group violates rule with targetAssetId specified in map key. 
+(example: logging sink should is not mapped to the locked bucket - hence sink asset_id is returned)
+2. Set of assets of the same type which doesn't match the rule but expected message is the same for all assets 
+(example: bunch of assets which doesn't properly configure default logging will return the same message for rule execution - "no active empty logging sink")
 
 ### Creating test resource
 1. grab the required assets type by magpie-discovery. You could use magpie-quickrun, enable json and postgres output
