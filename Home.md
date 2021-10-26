@@ -94,10 +94,9 @@ List of assets could be used in following scenarios:
 ### Creating test resource
 1. grab the required assets type by magpie-discovery. You could use magpie-quickrun, enable json and postgres output
 2. redirect JSON formatted assets from the error output to the file, ensure discovery assets are also persisted in DB
-3. execute the rule SQL against the DB, discovered asset_id is the one which violated the rule, and should be filled under the field _violatedAssetId_ in related test resource
-4. find the asset definition in the output file from the point 2, save it to the _insecureAssetGroup_ list. In case if there a graph of assets which takes part in violation save them all
-5. check the DB for other assets related to the same rule which pass it. Them should be saved under the _secureAssetGroup_ list. 
-6. put the safe assetId under the test resource field _controlAssetId_ . Which will point further to safe asset setup
+3. execute the rule SQL against the DB, discovered asset_id is the one which violated the rule, and appear as a key for map _insecureAssets_
+4. find the related asset definitions in the output file from the point 2, save them as list JSON as a value for map _insecureAssets_. For additional test case for the same rule, use new key value pair for another test scenario setup.
+5. check DB for other assets related to the same rule which pass it. Save them under the _secureAssets_ map using the same approach from the point 4.
 
 ### Execution
 Test scenario for security rules resides in magpie. (Search in magpie repository for SecurityRuleValidator class).
@@ -114,8 +113,9 @@ Shortly test perform the following:
   - execute rule once again, no assets should be returned violating the rule
 
 Developer able to run the testcase in following modes:
-* using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository. Useful for the full scope testing on branch level and playing with assets definition.
-* using local test-resource path specifying the parameter `-DtestResourcePath=<absolute-path-to-resource>` - execute all tests in folder or a single test if provided path is file. Useful for single rule testing or current list of rules in terms of their development to not waste time for full scope testing.
+* using local repo specifying the parameter `-Drepository=<absolute-path-to-local-git-repo>` - execute all tests in repository and use security-rules from the same path. Useful for the full scope testing or testing changes for specific rule which stored locally. Without this parameter tests will be executed against master branch version of security rules
+* using local test-resource path specifying the parameter `-DtestResourcePath=<absolute-path-to-resource>` - execute all tests in folder or a single test if provided path is file. Useful for single test file execution.
+* combination of above parameters allow execute single test agains the local rules
 * default execution without any parameters - checkout the master branch of `security-rules` repo and execute it
 
 ### Build
