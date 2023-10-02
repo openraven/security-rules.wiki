@@ -11,11 +11,11 @@
 1. Click Save and then click START.
 
   From Command Line:
-    1. Stop the instance:
+1. Stop the instance:
       gcloud compute instances stop INSTANCE_NAME
-    2. Update the instance:
+1. Update the instance:
       gcloud compute instances set-service-account INSTANCE_NAME --service-account=SERVICE_ACCOUNT
-    3. Restart the instance:
+1. Restart the instance:
       gcloud compute instances start INSTANCE_NAME
   
 **Ensure that IAM users are not assigned the Service Account User or
