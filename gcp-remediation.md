@@ -3,14 +3,13 @@
   service account because it has the Editor role on the project.
 
   From Console:
-    1. Go to the VM instances page by visiting:
-      https://console.cloud.google.com/compute/instances.
-    2. Click on the instance name to go to its VM instance details page.
-    3. Click STOP and then click EDIT .
-    4. Under the section Service Account , select a service account other than the default
-      Compute Engine service account. You may first need to create a new service
-      account.
-    5. Click Save and then click START .
+1. Go to the VM instances page by visiting: https://console.cloud.google.com/compute/instances.
+1. Click on the instance name to go to its VM instance details page.
+1. Click STOP and then click EDIT.
+1. Under the section Service Account , select a service account other than the default
+1. Compute Engine service account. You may first need to create a new service account.
+1. Click Save and then click START.
+
   From Command Line:
     1. Stop the instance:
       gcloud compute instances stop INSTANCE_NAME
